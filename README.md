@@ -29,7 +29,7 @@ Then run `bash iplense.sh`. The same file is attached to each release with `SHA2
 | --- | --- |
 | `-4` / `-6` | Check IPv4 or IPv6 only (default: both) |
 | `-l zh\|en` | Output language; `cn` is the same as `zh` (default from `LANG`) |
-| `-f` | Full IP, network range (with name) and reverse DNS |
+| `-f` | Full IP, route prefix and reverse DNS |
 | `-p` | Skip report creation and local-result upload |
 | `-j` | JSON output; no report upload |
 | `-o FILE` | Also save the output to FILE (without colours) |
@@ -41,19 +41,20 @@ JSON output carry no colour.
 
 ## Colours
 
-Each colour is the website's own (in `code/assets` of the IPLense site), shown as the nearest of the 16 basic ANSI colours
-by hue so that every common terminal can show it. Types, levels and check results are labels on that background
-(white text, black on yellow); numbers and marks are in that colour.
+Score grades and purity levels use the website’s five RGB colours (requires a true-colour terminal). Other colours use the nearest of the 16 basic ANSI colours by hue. ASN and operator types, multi-source types and risk values use coloured
+text without backgrounds. IP properties, AI and streaming results, and outbound port 25 keep solid labels
+(white text, black on yellow). Column widths and alignment are the same with or without colour.
 
 | Shown | Website class (colour) | Terminal |
 | --- | --- | --- |
-| ISP type, Native, Residential / home broadband, available, supported region | `.type-badge.state-isp`, `.semantic-badge.state-success` (`#08754b`), `.outbound-ai-region.is-supported` (`--green` `#12885a`) | green background (42) |
-| IDC type, Datacenter, other natures, failed field, unavailable, not a supported region | `.type-badge.state-idc` (`--red` `#b72f3d`), `.state-error` (`#a82332`), `.outbound-ai-region.is-unsupported` | red background (41) |
-| BIZ (business) type, Business IP property, Broadcast, Professional "Other" type, Netflix originals only | `.type-badge.state-business`, `.semantic-badge.state-warning`, `.pro-type-table .canonical-badge.state-unknown`, `.tool-state.is-warning` (`--amber` `#a15c08`) | yellow background (43) |
-| EDU (education) and GOV (government) types; their properties, Education and Government IP, are green like Residential | `.type-badge.state-education` / `state-government` (`--blue-dark` `#0e52b9`) | blue background (44) |
-| Quick "Unknown" type, check failed | `.semantic-badge.state-unknown` (`#596779`), `.mini-cell.is-failed` (faded) | bright black background (100) |
-| IPLense score: 80 and up / 60–79 / below 60 | `.score-ring.score-high` / `medium` / `low` (`query_controller.ts`) | green / yellow / red (32 / 33 / 31), with a 20-cell scale in the same segments and the result page's grade word (Excellent / Good / Low) |
-| Risk value: up to 20 / 21–50 / above 50 (purity and each source) | `.pro-risk-number.is-low` / `medium` / `high` (`query_controller.ts`), `.purity-segment-*` (`QuickPurityCalculator`) | green / yellow / red, the purity value with its scale and level |
+| ISP type, Native, Residential / home broadband, available, supported region | `.type-badge.state-isp`, `.semantic-badge.state-success` (`#08754b`), `.outbound-ai-region.is-supported` (`--green` `#12885a`) | type: green text (32); other labels: green background (42) |
+| IDC type, Datacenter, other natures, failed field, unavailable, not a supported region | `.type-badge.state-idc` (`--red` `#b72f3d`), `.state-error` (`#a82332`), `.outbound-ai-region.is-unsupported` | type: red text (31); other labels: red background (41) |
+| BIZ (business) type, Business IP property, Broadcast, Professional "Other" type, Netflix originals only | `.type-badge.state-business`, `.semantic-badge.state-warning`, `.pro-type-table .canonical-badge.state-unknown`, `.tool-state.is-warning` (`--amber` `#a15c08`) | type: yellow text (33); other labels: yellow background (43) |
+| EDU (education) and GOV (government) types; their properties, Education and Government IP, are green like Residential | `.type-badge.state-education` / `state-government` (`--blue-dark` `#0e52b9`) | bright blue text (94) |
+| Quick "Unknown" type, check failed | `.semantic-badge.state-unknown` (`#596779`), `.mini-cell.is-failed` (faded) | type: bright black text (90); failed check: bright black background (100) |
+| IPLense score: A+ / A / B+ / B / C | `.score-ring.score-*` | Green / blue / yellow / orange / red; grade beside the score; scale boundaries at 60, 70, 80 and 90 |
+| Purity: very low / low / lower / moderate / high risk | `.purity-segment-*` | Green / blue / yellow / orange / red; scale boundaries at 10, 20, 30 and 40 |
+| Risk value by source: up to 20 / 21–50 / above 50 | `.pro-risk-number.is-low` / `medium` / `high` | Green / yellow / red (32 / 33 / 31) |
 | Risk factor: detected / not detected / not provided | `.risk-cell.is-detected` / `.is-clear` / `.is-none` | red / green / bright black (31 / 32 / 90) |
 | Quota unavailable / call failed | `.pro-state[data-state="quota"]` / `[data-state="error"]` | yellow / red (33 / 31) |
 | Section titles and the header border | `--blue` (`#1769e0`) | bold bright blue (94) |
@@ -61,6 +62,8 @@ by hue so that every common terminal can show it. Types, levels and check result
 Hues: green (about 155°) is nearest ANSI green, red (about 355°) ANSI red, amber (about 33°) ANSI yellow, blue (215°) ANSI
 blue rather than cyan; the slate grey has almost no hue and is bright black. Blue is the bright one so that it reads on dark
 backgrounds.
+
+If the server omits a grade or purity level, that row keeps the previous three-band scale and wording. Grades come from the server; the client does not calculate them.
 
 ## What it checks
 
@@ -103,13 +106,13 @@ Six sections, IPv4 only, 80 columns (with IPv4 and IPv6 on a 120-column terminal
 
 ```text
  IPLense CLI IP check   bash <(curl -sL https://iplense.cc/cli)
- IPv4 203.0.*.*                                     1.3.2   2026-10-05 01:00 UTC
+ IPv4 203.0.*.*                                     1.4.0   2026-10-05 01:00 UTC
 ────────────────────────────────────────────────────────────────────────────────
   Report link    https://iplense.cc/r/AAAAAAAAAAAAAAAAAAAAAA.svg (30 days)
 
 1. IP score     IPv4
-  IPLense Score 72  ━━━━━━━━━━━━━━┃━━━━━  Good
-  IP Purity     18  ━━━┃━━━━━━━━━━━━━━━━  Low risk
+  IPLense Score 72 B+  ━━━━━━━━━━━━━━┃━━━━━
+  IP Purity     18     ━━━┃━━━━━━━━━━━━━━━━  Low risk
 
 2. Basics       IPv4
   ASN name       IDC   Example Cloud Networks

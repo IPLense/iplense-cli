@@ -43,9 +43,10 @@ https://iplense.cc/*)
 	[ -z "$spec" ] && exit 7
 	file=${spec%%:*} status=${spec##*:}
 	if [ "$format" = json ]; then
-		printf '{"schema":"cli-self/1","ip":"%s","quick":{"ip":"%s","asn":{"route":"203.0.113.0/24"},"company":{"netname":"EXAMPLE-NET"}},"professional":{"ip":"%s"},"aiRegions":{"version":"stub","chatgpt":"CA,US","claude":"CA,US"}}' "$(sed -n 's/^ip=//p' "$fixtures/$file")" "$(sed -n 's/^ip=//p' "$fixtures/$file")" "$(sed -n 's/^ip=//p' "$fixtures/$file")"
+		printf '{"schema":"cli-self/1","ip":"%s","quick":{"grade":"%s","purity":{"level":"%s"},"ip":"%s","asn":{"route":"203.0.113.0/24"},"company":{"netname":"EXAMPLE-NET"}},"professional":{"ip":"%s"},"aiRegions":{"version":"stub","chatgpt":"CA,US","claude":"CA,US"}}' "$(sed -n 's/^ip=//p' "$fixtures/$file")" "$(sed -n 's/^quick.grade=//p' "$fixtures/$file")" "$(sed -n 's/^quick.purity.level=//p' "$fixtures/$file")" "$(sed -n 's/^ip=//p' "$fixtures/$file")" "$(sed -n 's/^ip=//p' "$fixtures/$file")"
 	else
 		cat "$fixtures/$file"
+		[ "${STUB_LONG_NAMES-}" = 1 ] && cat "$fixtures/long-names.kv"
 		# A result carries the site's words in the requested language and the AI lists, as the server adds them.
 		if [ "$status" = 200 ] && grep -q '^ip=' "$fixtures/$file" && ! grep -q '^error=' "$fixtures/$file"; then
 			cat "$fixtures/labels-$lang.kv" "$fixtures/ai-regions.kv"

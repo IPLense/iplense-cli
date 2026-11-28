@@ -23,7 +23,7 @@
 # regions, port 25 status and a masked differing exit. Reports last 30 days; -p and -j skip creation.
 # It needs bash and curl, no root, installs nothing, and writes no file except the one named with -o.
 
-VERSION=1.3.2
+VERSION=1.4.0
 BASE=https://iplense.cc
 SCHEMA=cli-self/1
 
@@ -119,7 +119,7 @@ usage() {
 			'  -6         只检测 IPv6' \
 			'  -l zh|en   输出语言（cn 同 zh；默认按 LANG）' \
 			'  -j         输出 JSON' \
-			'  -f         显示完整 IP、网段（含名称）与反向解析' \
+			'  -f         显示完整 IP、路由前缀与反向解析' \
 			'  -p         不生成报告，不上传本地检测结果' \
 			'  -o 文件    同时把输出保存到文件' \
 			'  -h         显示本帮助' \
@@ -141,7 +141,7 @@ usage() {
 			'  -6         IPv6 only' \
 			'  -l zh|en   Output language (cn = zh; default from LANG)' \
 			'  -j         JSON output' \
-			'  -f         Full IP, network range (with name) and reverse DNS' \
+			'  -f         Full IP, route prefix and reverse DNS' \
 			'  -p         Skip report creation and local-result upload' \
 			'  -o FILE    Also save the output to FILE' \
 			'  -h         Show this help' \
@@ -276,7 +276,8 @@ paint() {
 	if [ "$COLOR" = 1 ] && [ -n "$1" ] && [ -n "$2" ]; then
 		local code
 		case $1 in
-		pos) code=32 ;; neu) code=33 ;; neg) code=31 ;; none) code=90 ;; dim) code=2 ;; bold) code=1 ;; head) code='1;94' ;;
+		pos) code=32 ;; neu) code=33 ;; neg) code=31 ;; info) code=94 ;; none) code=90 ;; dim) code=2 ;; bold) code=1 ;; head) code='1;94' ;;
+		green) code='38;2;18;136;90' ;; blue) code='38;2;23;105;224' ;; yellow) code='38;2;161;118;0' ;; orange) code='38;2;182;94;22' ;; red) code='38;2;183;47;61' ;;
 		bpos) code='97;42' ;; bneu) code='30;43' ;; bneg) code='97;41' ;; binfo) code='97;44' ;; bnone) code='97;100' ;; *) code=0 ;;
 		esac
 		printf '\033[%sm%s\033[0m' "$code" "$2"
@@ -407,12 +408,12 @@ failure() {
 # A Professional type's label colour, as the website's multi-source type table shows it: ISP green, IDC and failure red,
 # Business and Unknown (shown as "Other") amber.
 type_style() {
-	case $1 in ISP) printf bpos ;; IDC | Error) printf bneg ;; Education | Government) printf binfo ;; *) printf bneu ;; esac
+	case $1 in ISP) printf pos ;; IDC | Error) printf neg ;; Education | Government) printf info ;; *) printf neu ;; esac
 }
 
 # A Quick type (ASN and operator) as the web result card colours it, where Unknown is grey.
 quick_type_style() {
-	case $1 in ISP) printf bpos ;; IDC | Error) printf bneg ;; Business) printf bneu ;; Education | Government) printf binfo ;; *) printf bnone ;; esac
+	case $1 in ISP) printf pos ;; IDC | Error) printf neg ;; Business) printf neu ;; Education | Government) printf info ;; *) printf none ;; esac
 }
 
 # A Quick type as the site's badge (quickType_ words, sent since 1.2.1); an older server's raw value otherwise.
@@ -443,12 +444,10 @@ l() {
 	done
 }
 
-# Risk values as the website colours them (the purity track and the multi-source risk numbers): up to 20, up to 50, above.
 risk_tone() {
 	if [ "$1" -le 20 ]; then printf pos; elif [ "$1" -le 50 ]; then printf neu; else printf neg; fi
 }
 
-# Scores as the website's score ring: 80 and up, 60 and up, below.
 score_tone() {
 	if [ "$1" -ge 80 ]; then printf pos; elif [ "$1" -ge 60 ]; then printf neu; else printf neg; fi
 }
@@ -470,15 +469,17 @@ max() {
 	if [ "$1" -ge "$2" ]; then printf '%s' "$1"; else printf '%s' "$2"; fi
 }
 
-# A 0-100 scale of 20 cells in the website's segment colours, with the value's cell marked: risk values green up to 20,
-# amber up to 50 and red above (the purity track); scores red below 60, amber below 80 and green from 80 (the score ring).
 scale() {
 	local v=$1 i=1 at tone run='' last='' out=''
-	if [ "$2" = score ]; then at=$((v / 5 + 1)); else at=$(((v + 4) / 5)); fi
+	if [[ "$2" = score* ]]; then at=$((v / 5 + 1)); else at=$(((v + 4) / 5)); fi
 	[ "$at" -lt 1 ] && at=1
 	[ "$at" -gt 20 ] && at=20
 	while [ "$i" -le 20 ]; do
-		if [ "$2" = score ]; then
+		if [ "$2" = score5 ]; then
+			if [ "$i" -ge 19 ]; then tone=green; elif [ "$i" -ge 17 ]; then tone=blue; elif [ "$i" -ge 15 ]; then tone=yellow; elif [ "$i" -ge 13 ]; then tone=orange; else tone=red; fi
+		elif [ "$2" = risk5 ]; then
+			if [ "$i" -le 2 ]; then tone=green; elif [ "$i" -le 4 ]; then tone=blue; elif [ "$i" -le 6 ]; then tone=yellow; elif [ "$i" -le 8 ]; then tone=orange; else tone=red; fi
+		elif [ "$2" = score ]; then
 			if [ "$i" -ge 17 ]; then tone=pos; elif [ "$i" -ge 13 ]; then tone=neu; else tone=neg; fi
 		elif [ "$i" -le 4 ]; then tone=pos
 		elif [ "$i" -le 10 ]; then tone=neu
@@ -574,9 +575,10 @@ plabel() {
 
 # Complete text in lines of at most $2 columns, joined with NL for a cell.
 wrap_cell() {
-	local out
+	local out indent
 	out=$(wrap_text "$1" "$2")
-	printf '%s' "${out//$'\n'/$NL}"
+	printf -v indent '%*s' "${3:-0}" ''
+	printf '%s' "${out//$'\n'/$NL$indent}"
 }
 
 # Non-empty parts joined with ", " (a location as the result page writes it), skipping a part equal to the one before it.
@@ -685,20 +687,32 @@ section() {
 }
 
 # A value, its 20-cell scale and a word.
-scaled() { printf '%s %s  %s' "$(paint "$2" "$(printf '%-3s' "$1")")" "$(scale "$1" "$3")" "$(paint "$2" "$4")"; }
+scaled() { local pad=3; [ "$3" = risk5 ] && pad=6; printf '%s %s  %s' "$(paint "$2" "$(printf '%-*s' "$pad" "$1")")" "$(scale "$1" "$3")" "$(paint "$2" "$4")"; }
 
 # 1. IP score: the IPLense score and the purity risk value.
 rows_score() {
-	local score purity tone level
+	local score purity tone level grade
 	score=$(v quick.score)
 	purity=$(v quick.purity.value)
 	if [ -n "$score" ]; then
-		if [ "$score" -ge 80 ]; then level=high; elif [ "$score" -ge 60 ]; then level=medium; else level=low; fi
-		row score "IPLense $(l score)" "$(scaled "$score" "$(score_tone "$score")" score "$(l "grade_$level")")"
+		grade=$(v quick.grade)
+		if [ -n "$grade" ]; then
+			case $grade in A+) tone=green ;; A) tone=blue ;; B+) tone=yellow ;; B) tone=orange ;; *) tone=red ;; esac
+			row score "IPLense $(l score)" "$(paint "$tone" "$(printf '%-6s' "$score $grade")") $(scale "$score" score5)"
+		else
+			if [ "$score" -ge 80 ]; then level=high; elif [ "$score" -ge 60 ]; then level=medium; else level=low; fi
+			row score "IPLense $(l score)" "$(scaled "$score" "$(score_tone "$score")" score "$(l "grade_$level")")"
+		fi
 	fi
 	if [ -n "$purity" ]; then
-		case $(v quick.purity.state) in good) tone=pos level=low ;; average) tone=neu level=medium ;; *) tone=neg level=high ;; esac
-		row purity "$(l purity)" "$(scaled "$purity" "$tone" risk "$(t "risk_$level")")"
+		level=$(v quick.purity.level)
+		if [ -n "$level" ]; then
+			case $level in very_low) tone=green ;; low) tone=blue ;; lower) tone=yellow ;; moderate) tone=orange ;; *) tone=red ;; esac
+			row purity "$(l purity)" "$(scaled "$purity" "$tone" risk5 "$(l "purity_$level")")"
+		else
+			case $(v quick.purity.state) in good) tone=pos level=low ;; average) tone=neu level=medium ;; *) tone=neg level=high ;; esac
+			row purity "$(l purity)" "$(scaled "$purity" "$tone" risk "$(t "risk_$level")")"
+		fi
 	fi
 }
 
@@ -707,11 +721,13 @@ type_label() { vpad "$(label "$(quick_type_text "$1")" 0 "$(quick_type_style "$1
 
 # 2. Basics: the result page's network and location rows, the IP property under the operator.
 rows_basics() {
-	local name company type nature property human automated i split at bar='' registry nature_style property_style
+	local name company type nature property human automated i split at bar='' registry nature_style property_style prefix
 	name=$(v quick.asn.name) type=$(v quick.asn.type)
-	row asn "$(t asn_name)" "${type:+$(type_label "$type") }$(wrap_cell "${name:-$MARK_NONE}" $((CW - 8)))"
+	prefix=${type:+$(type_label "$type") }
+	row asn "$(t asn_name)" "$prefix$(wrap_cell "${name:-$MARK_NONE}" $((CW - 8)) "$(vwidth "$prefix")")"
 	company=$(v quick.company.name) type=$(v quick.company.type)
-	row operator "$(l operator)" "${type:+$(type_label "$type") }$(wrap_cell "${company:-$MARK_NONE}" $((CW - 8)))"
+	prefix=${type:+$(type_label "$type") }
+	row operator "$(l operator)" "$prefix$(wrap_cell "${company:-$MARK_NONE}" $((CW - 8)) "$(vwidth "$prefix")")"
 	nature=$(v quick.ipNature) property=$(v quick.ipProperty)
 	case $nature in Native) nature_style=bpos ;; Broadcast) nature_style=bneu ;; Unknown | '') nature_style=bnone ;; *) nature_style=bneg ;; esac
 	case $property in Residential | HomeBroadband | Education | Government) property_style=bpos ;; Business) property_style=bneu ;; Unknown | '') property_style=bnone ;; *) property_style=bneg ;; esac
@@ -740,7 +756,7 @@ rows_basics() {
 	row registered "$(t registered_in)" "$(v quick.registrationCountryCode)${registry:+  $(paint dim "$registry")}"
 	row used "$(t used_in)" "$(wrap_cell "$(joined_comma "$(v quick.location.city)" "$(v quick.location.region)" "$(v quick.location.country)")" "$CW")"
 	if [ "$FULL" = 1 ]; then
-		row range "$(l networkRange)" "$(wrap_cell "$(joined "$(v quick.asn.route)" "$(v quick.company.netname)")" "$CW")"
+		row range "$(l networkRange)" "$(wrap_cell "$(v quick.asn.route)" "$CW")"
 		row ptr "$(l reverseDns)" "$(wrap_cell "$(v reverseDns)" "$CW")"
 	fi
 }

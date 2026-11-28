@@ -1,0 +1,51 @@
+ [1mIPLense CLI IP check[0m   [2mbash <(curl -sL https://iplense.cc/cli)[0m
+ [1;94mIPv6[0m 2001:db8:4860:1234:5678:9abc:def0:1           [2m1.4.0   2026-10-05 01:00 UTC[0m
+[2m────────────────────────────────────────────────────────────────────────────────[0m
+  [2mReport link[0m    https://iplense.cc/r/AAAAAAAAAAAAAAAAAAAAAA.svg (30 days)
+
+[1;94m1. IP score[0m     [1;94mIPv6[0m
+  IPLense Score [38;2;18;136;90m91 A+ [0m [38;2;183;47;61m━━━━━━━━━━━━[0m[38;2;182;94;22m━━[0m[38;2;161;118;0m━━[0m[38;2;23;105;224m━━[0m[1m┃[0m[38;2;18;136;90m━[0m
+  IP Purity     [38;2;18;136;90m4     [0m [1m┃[0m[38;2;18;136;90m━[0m[38;2;23;105;224m━━[0m[38;2;161;118;0m━━[0m[38;2;182;94;22m━━[0m[38;2;183;47;61m━━━━━━━━━━━━[0m  [38;2;18;136;90mVery low risk[0m
+
+[1;94m2. Basics[0m       [1;94mIPv6[0m
+  ASN name      [32m ISP [0m  Beispiel Telekom
+  Operator      [32m ISP [0m  Beispiel Telekom AG
+  IP Property   [97;42m Native [0m [97;42m Residential [0m
+  AS number     AS64501
+  ASN traffic   [2mHuman[0m [32m82%[0m [32m━[0m[32m━[0m[32m━[0m[32m━[0m[32m━[0m[32m━[0m[32m━[0m[32m━[0m[32m━[0m[32m━[0m[32m━[0m[32m━[0m[32m━[0m[1m┃[0m[1;94m━[0m[1;94m━[0m [2mBots[0m [31m18%[0m
+  Registered in DE  [2mRIPE NCC[0m
+  Used in       München, Bavaria, Germany
+  Network range 2001:db8:4860::/48
+  Reverse DNS   host-203-0-113-45.example.test
+
+[1;94m3. IP types by source[0m
+                [1;94mIPv6[0m
+  [2mSource[0m        [2mLocation[0m                [2mUsage[0m    [2mCompany[0m
+  [1mIPLocate[0m      München, DE             [32m ISP [0m     [32m ISP [0m
+  [1mipapi.is[0m      Nürnberg, DE            [32m ISP [0m     [32m ISP [0m
+  [1mIPinfo[0m        München, DE             [32m ISP [0m       [90m–[0m
+
+[1;94m4. IP risk by source[0m
+                [1;94mIPv6[0m
+  [2mSource[0m        [2mRisk value[0m   [2mHosting[0m [2mProxy[0m [2mVPN[0m [2mTor[0m [2mRelay[0m [2mAbuse[0m [2mBot[0m
+  [1mIPLocate[0m      [32m0 Low risk[0m      [32m·[0m      [32m·[0m    [32m·[0m   [32m·[0m    [90m–[0m     [32m·[0m    [90m–[0m
+  [1mipapi.is[0m      [32m0 Low risk[0m      [32m·[0m      [32m·[0m    [32m·[0m   [32m·[0m    [90m–[0m     [32m·[0m    [90m–[0m
+  [31m●[0m [2mDetected[0m   [32m·[0m [2mNot detected[0m   [90m–[0m [2mNot provided[0m
+
+[1;94m5. AI and streaming[0m
+        [1mChatGPT[0m     [1mClaude[0m      [1mGemini[0m      [1mGrok[0m        [1mNetflix[0m     [1mDisney+[0m
+  [1;94mIPv6[0m  [97;42m Unlocked [0m  [97;42m Unlocked [0m  [97;42m Unlocked [0m  [97;42m Unlocked [0m  [97;42m Unlocked [0m  [97;42m Unlocked [0m
+         [2mCA[0m          [2mCA[0m          [2mCA[0m          [2mCA[0m          [2mCA[0m          [2mCA[0m
+
+        [1mPrime[0m       [1mHBO[0m         [1mParamount+[0m  [1mTikTok[0m      [1mReddit[0m
+  [1;94mIPv6[0m  [97;42m Unlocked [0m  [97;42m Unlocked [0m  [97;42m Unlocked [0m  [97;42m Unlocked [0m  [97;42m Unlocked [0m
+         [2mCA[0m          [2mCA[0m          [2mCA[0m          [2mCA[0m          [2mCA[0m
+
+[1;94m6. Outbound port 25[0m
+  [1;94mIPv6[0m  [97;42m Open [0m   [97;42m Gmail [0m [97;42m Outlook [0m [97;42m Yahoo [0m [97;42m Apple [0m [97;42m QQ [0m [97;42m Mail.ru [0m [97;42m AOL [0m [97;42m GMX [0m
+                 [97;42m Mail.com [0m [97;42m 163 [0m [97;42m Sohu [0m [97;42m Sina [0m
+
+[2m────────────────────────────────────────────────────────────────────────────────[0m
+  [2mAbout the CLI[0m  https://iplense.cc/en/cli
+
+[exit 0]

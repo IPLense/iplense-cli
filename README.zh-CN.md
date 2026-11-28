@@ -28,7 +28,7 @@ sha256sum iplense.sh
 | --- | --- |
 | `-4` / `-6` | 只检测 IPv4 或 IPv6（默认两者都测） |
 | `-l zh\|en` | 输出语言，`cn` 同 `zh`（默认按 `LANG`） |
-| `-f` | 显示完整 IP、网段（含名称）与反向解析 |
+| `-f` | 显示完整 IP、路由前缀与反向解析 |
 | `-p` | 不生成报告，不上传本地检测结果 |
 | `-j` | 输出 JSON，不上传报告 |
 | `-o 文件` | 同时把输出保存到文件（不含颜色） |
@@ -38,22 +38,25 @@ sha256sum iplense.sh
 
 ## 颜色
 
-每种颜色都取自 IPLense 网站自身（网站代码 `code/assets`），按色相换成最接近的 ANSI 基本 16 色，常见终端都能显示。类型、等级与检测结果以底色标签显示（白字，黄底为黑字）；数字与标记直接着色。
+评分与纯净度使用网页的五档 RGB 原色；其他颜色按色相使用最接近的 ANSI 基本 16 色。ASN 与运营公司类型、多源类型和风险值使用无底色的彩色文字。IP 属性、AI 与流媒体结果、出站 25 端口保留实底标签（白字，黄底为黑字）。有无颜色时，列宽与对齐保持一致。
 
 | 显示内容 | 网站样式（颜色） | 终端 |
 | --- | --- | --- |
-| 家宽类型、原生、住宅 / 家宽、可用、支持地区 | `.type-badge.state-isp`、`.semantic-badge.state-success`（`#08754b`）、`.outbound-ai-region.is-supported`（`--green` `#12885a`） | 绿底（42） |
-| 机房类型、机房、其他非原生、获取失败、不可用、不在支持地区 | `.type-badge.state-idc`（`--red` `#b72f3d`）、`.state-error`（`#a82332`）、`.outbound-ai-region.is-unsupported` | 红底（41） |
-| BIZ（商业）类型、商业 IP 属性、广播、专业模式“其他”类型、Netflix 仅自制内容 | `.type-badge.state-business`、`.semantic-badge.state-warning`、`.pro-type-table .canonical-badge.state-unknown`、`.tool-state.is-warning`（`--amber` `#a15c08`） | 黄底（43） |
-| EDU（教育）、GOV（政府）类型；对应的教育 IP、政府 IP 属性与住宅同为绿色 | `.type-badge.state-education` / `state-government`（`--blue-dark` `#0e52b9`） | 蓝底（44） |
-| 快速模式“Unknown”类型、检测失败 | `.semantic-badge.state-unknown`（`#596779`）、`.mini-cell.is-failed`（淡化） | 亮黑底（100） |
-| IPLense 评分：80 及以上 / 60–79 / 60 以下 | `.score-ring.score-high` / `medium` / `low`（`query_controller.ts`） | 绿 / 黄 / 红（32 / 33 / 31），附同样分段的 20 格刻度和结果页的等级词（优秀 / 良好 / 较低） |
-| 风险值：20 及以下 / 21–50 / 50 以上（纯净度与各数据源） | `.pro-risk-number.is-low` / `medium` / `high`（`query_controller.ts`）、`.purity-segment-*`（`QuickPurityCalculator`） | 绿 / 黄 / 红；纯净度附刻度与等级字 |
+| ISP 类型、原生、住宅 / 家宽、可用、支持地区 | `.type-badge.state-isp`、`.semantic-badge.state-success`（`#08754b`）、`.outbound-ai-region.is-supported`（`--green` `#12885a`） | 类型：绿字（32）；其他标签：绿底（42） |
+| 机房类型、机房、其他非原生、获取失败、不可用、不在支持地区 | `.type-badge.state-idc`（`--red` `#b72f3d`）、`.state-error`（`#a82332`）、`.outbound-ai-region.is-unsupported` | 类型：红字（31）；其他标签：红底（41） |
+| BIZ（商业）类型、商业 IP 属性、广播、专业模式“其他”类型、Netflix 仅自制内容 | `.type-badge.state-business`、`.semantic-badge.state-warning`、`.pro-type-table .canonical-badge.state-unknown`、`.tool-state.is-warning`（`--amber` `#a15c08`） | 类型：黄字（33）；其他标签：黄底（43） |
+| EDU（教育）、GOV（政府）类型；对应的教育 IP、政府 IP 属性与住宅同为绿色 | `.type-badge.state-education` / `state-government`（`--blue-dark` `#0e52b9`） | 亮蓝字（94） |
+| 快速模式“Unknown”类型、检测失败 | `.semantic-badge.state-unknown`（`#596779`）、`.mini-cell.is-failed`（淡化） | 类型：亮黑字（90）；检测失败：亮黑底（100） |
+| IPLense 评分：A+ / A / B+ / B / C | `.score-ring.score-*` | 绿 / 蓝 / 黄 / 橙 / 红；等级紧跟分数，轨道分界为 60、70、80、90 |
+| 纯净度：极低 / 低 / 较低 / 中等 / 高风险 | `.purity-segment-*` | 绿 / 蓝 / 黄 / 橙 / 红；轨道分界为 10、20、30、40 |
+| 各数据源风险值：20 及以下 / 21–50 / 50 以上 | `.pro-risk-number.is-low` / `medium` / `high` | 绿 / 黄 / 红（32 / 33 / 31） |
 | 风险因子：命中 / 未命中 / 不提供 | `.risk-cell.is-detected` / `.is-clear` / `.is-none` | 红 / 绿 / 亮黑（31 / 32 / 90） |
 | 额度暂不可用 / 调用失败 | `.pro-state[data-state="quota"]` / `[data-state="error"]` | 黄 / 红（33 / 31） |
 | 分节标题与报告头边框 | `--blue`（`#1769e0`） | 粗体亮蓝（94） |
 
 色相：绿（约 155°）最接近 ANSI 绿，红（约 355°）为 ANSI 红，琥珀（约 33°）为 ANSI 黄，蓝（215°）离 ANSI 蓝比青色近；石板灰几乎没有色相，取亮黑。蓝色取亮色版本，深色背景下也能看清。
+
+评分和纯净度五档使用网页的 RGB 原色，需要终端支持真彩色。服务端缺少等级或纯净度级别时，对应行保留原有三段轨道与评价词；客户端不换算字母等级。
 
 ## 检测内容
 
@@ -94,13 +97,13 @@ iplense.cc 如何处理查询，见 [IPLense 隐私政策](https://iplense.cc/zh
 
 ```text
  IPLense 命令行 IP 体检   bash <(curl -sL https://iplense.cc/cli)
- IPv4 203.0.*.*                                     1.3.2   2026-10-05 01:00 UTC
+ IPv4 203.0.*.*                                     1.4.0   2026-10-05 01:00 UTC
 ────────────────────────────────────────────────────────────────────────────────
   报告链接    https://iplense.cc/r/AAAAAAAAAAAAAAAAAAAAAA.svg （保留 30 天）
 
 一、IP 评分     IPv4
-  IPLense 评分  72  ━━━━━━━━━━━━━━┃━━━━━  良好
-  IP 纯净度     18  ━━━┃━━━━━━━━━━━━━━━━  低风险
+  IPLense 评分  72 B+  ━━━━━━━━━━━━━━┃━━━━━
+  IP 纯净度     18     ━━━┃━━━━━━━━━━━━━━━━  低风险
 
 二、基础信息    IPv4
   ASN 名称       IDC   Example Cloud Networks

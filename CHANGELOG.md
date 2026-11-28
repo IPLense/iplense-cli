@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.0
+
+- Scores show the server-provided letter grade beside the number, with five colour bands. Purity uses five risk levels and matching bands. Shared report images use the same display.
+- Older servers and saved reports without the new fields keep their three-band display.
+
+## 1.3.3
+
+- ASN and operator types, plus the usage and company types in the multi-source table, use coloured text without backgrounds. Risk values keep their existing text colours; IP properties, platform results and port 25 keep their solid labels.
+- Long ASN and operator names wrap beneath the first character of the name, with the same alignment in the report image.
+- Full text output (`-f`) shows the route prefix without the network name. JSON output is unchanged.
+
 ## 1.3.2
 
 - YouTube Premium is no longer checked: Google's view of the IP already shows in the Gemini result. Eleven platforms remain.

@@ -32,7 +32,7 @@ run() {
 	shift 2
 	: >"$STUB_LOG"
 	# shellcheck disable=SC2086
-	actual=$(env -u STUB_V4 -u STUB_V6 COLUMNS=80 LANG=en_US.UTF-8 STUB_LOCAL=available STUB_SMTP=220 STUB_REPORT=success $envs \
+	actual=$(env -u STUB_V4 -u STUB_V6 -u STUB_LONG_NAMES COLUMNS=80 LANG=en_US.UTF-8 STUB_LOCAL=available STUB_SMTP=220 STUB_REPORT=success $envs \
 		bash -c "$HARNESS" "$ROOT/iplense.sh" "$@" 2>&1; printf '\n[exit %s]' "$?")
 	if [ "${UPDATE-}" = 1 ]; then
 		printf '%s\n' "$actual" >"tests/snapshots/$name.txt"
@@ -87,7 +87,19 @@ for lang in en zh; do
 		run "$lang-$cols-dual" "LANG=${lang}_US.UTF-8 COLUMNS=$cols STUB_V4=full-v4.kv:200 STUB_V6=full-v6.kv:200"
 		[ "$cols" = 120 ] && report_body "$lang-120-dual"
 		run "$lang-$cols-v4" "LANG=${lang}_US.UTF-8 COLUMNS=$cols STUB_V4=full-v4.kv:200" -4
+		[ "$cols" = 120 ] && report_body "$lang-120-v4"
 		run "$lang-$cols-v6" "LANG=${lang}_US.UTF-8 COLUMNS=$cols STUB_V6=full-v6.kv:200" -6
+		[ "$cols" = 120 ] && report_body "$lang-120-v6"
+		for stack in dual v4 v6; do
+			case $stack in
+			dual) fixtures='STUB_V4=full-v4.kv:200 STUB_V6=full-v6.kv:200'; flags='' ;;
+			v4) fixtures='STUB_V4=full-v4.kv:200'; flags=-4 ;;
+			v6) fixtures='STUB_V6=full-v6.kv:200'; flags=-6 ;;
+			esac
+			run "$lang-$cols-$stack-full-color" "LANG=${lang}_US.UTF-8 COLUMNS=$cols TERM=xterm STUB_TTY=1 $fixtures" -f ${flags:+"$flags"}
+			run "$lang-$cols-$stack-long" "LANG=${lang}_US.UTF-8 COLUMNS=$cols STUB_LONG_NAMES=1 $fixtures" ${flags:+"$flags"}
+			[ "$cols" = 120 ] && report_body "$lang-120-$stack-long"
+		done
 	done
 	run "$lang-80-v4-only" "LANG=${lang}_US.UTF-8 STUB_V4=full-v4.kv:200"
 	run "$lang-80-v6-only" "LANG=${lang}_US.UTF-8 STUB_V6=full-v6.kv:200"
@@ -95,6 +107,10 @@ for lang in en zh; do
 	run "$lang-limits" "LANG=${lang}_US.UTF-8 STUB_V4=limit-ip.kv:429 STUB_V6=limit-site.kv:429"
 	run "$lang-unreachable" "LANG=${lang}_US.UTF-8"
 	run "$lang-future-schema" "LANG=${lang}_US.UTF-8 STUB_V4=future-schema.kv:200"
+done
+for lang in en zh; do
+	run "$lang-120-legacy" "LANG=${lang}_US.UTF-8 COLUMNS=120 STUB_V4=legacy-v4.kv:200" -4
+	report_body "$lang-120-legacy"
 done
 run "lang-flag-overrides-env" "LANG=en_US.UTF-8 STUB_V4=full-v4.kv:200" -l zh -4
 check "the language is asked of the server" logged "lang=zh"
@@ -154,6 +170,7 @@ for name in en-80 zh-80 en-120 zh-120; do
 	check "the coloured example is the plain one ($name)" plain_of_color "$name"
 	check "the coloured example has labels ($name)" has_color "$name"
 done
+run "org-types-zh-color" "LANG=zh_CN.UTF-8 TERM=xterm STUB_TTY=1 STUB_V4=org-v4.kv:200" -4
 # NO_COLOR and -o stay plain on a terminal; so does the output when it is not a terminal (every other snapshot).
 run "no-color-on-terminal" "TERM=xterm STUB_TTY=1 NO_COLOR=1 STUB_V4=full-v4.kv:200" -4
 check "NO_COLOR: no escape codes" no_controls
@@ -266,6 +283,10 @@ run "local-unavailable-v4" "LANG=en_US.UTF-8 STUB_V4=full-v4.kv:200 STUB_LOCAL=u
 run "help-en" "" -h
 run "help-zh" "" -l zh -h
 run "version" "" -V
+
+check "JSON preserves server grade and purity level while masking IP" python3 -c 'import json; d=json.loads(open("tests/snapshots/json.txt").read().split("\n[exit")[0]); q=d["ipv4"]["quick"]; assert q["grade"] == "B+" and q["purity"]["level"] == "low"; assert q["ip"] == "203.0.*.*"'
+
+check "five-band colours, boundaries and server-provided grades" python3 tests/assert-grade.py
 
 printf '%s passed, %s failed\n' "$passed" "$failed"
 [ "$failed" -eq 0 ]

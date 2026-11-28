@@ -1,0 +1,70 @@
+ IPLense CLI IP check   bash <(curl -sL https://iplense.cc/cli)
+ IPv4 203.0.*.*    IPv6 2001:db8:4860:*:*:*:*:*                                             1.4.0   2026-10-05 01:00 UTC
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Report link    https://iplense.cc/r/AAAAAAAAAAAAAAAAAAAAAA.svg (30 days)
+
+1. IP score     IPv4                                                IPv6
+  IPLense Score 72 B+  ━━━━━━━━━━━━━━┃━━━━━                         91 A+  ━━━━━━━━━━━━━━━━━━┃━
+  IP Purity     18     ━━━┃━━━━━━━━━━━━━━━━  Low risk               4      ┃━━━━━━━━━━━━━━━━━━━  Very low risk
+
+2. Basics       IPv4                                                IPv6
+  ASN name       IDC   ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQR  ISP   ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQR
+                       STUVWXYZ中文日本한국中文日本한국中文日本한국        STUVWXYZ中文日本한국中文日本한국中文日本한국
+  Operator       IDC   中文日本한국中文日本한국中文日本한국中文日本  ISP   中文日本한국中文日本한국中文日本한국中文日本
+                       한국中文日本한국中文日本한국中文日本한국中文        한국中文日本한국中文日本한국中文日本한국中文
+                       日本한국中文日本한국中文日本한국中文日本한국        日本한국中文日本한국中文日本한국中文日本한국
+                       中文日本                                            中文日本
+  IP Property    Native   Datacenter                                 Native   Residential
+  AS number     AS64500                                             AS64501
+  ASN traffic   Human 81.68% ━━━━━━━━━━━━━┃━━ Bots 18.32%           Human 82% ━━━━━━━━━━━━━┃━━ Bots 18%
+  Registered in JP  APNIC                                           DE  RIPE NCC
+  Used in       Tokyo, Japan                                        München, Bavaria, Germany
+
+3. IP types by source
+                IPv4                                                IPv6
+  Source        Location                Usage    Company            Location                Usage    Company
+  IPLocate      Tokyo, JP                IDC     Business           München, DE              ISP       ISP
+  ipapi.is      Shinagawa, JP            IDC       IDC              Nürnberg, DE             ISP       ISP
+  ipdata        Higashi-Ōsaka            IDC     Business
+                Industrial District
+                North Ward, JP
+  IPGeolocation Temporarily unavailable
+  Abstract API  Tokyo, JP                IDC        –
+  Ipregistry    Error
+  IPinfo        Tokyo, JP                IDC        –               München, DE              ISP        –
+  Proxycheck    Tokyo, JP              Business      –
+
+4. IP risk by source
+                IPv4                                                IPv6
+  Source        Risk value   Hosting Proxy VPN Tor Relay Abuse Bot  Risk value   Hosting Proxy VPN Tor Relay Abuse Bot
+  IPLocate      35 Medium       ●      ·    ·   ·    –     ·    –   0 Low risk      ·      ·    ·   ·    –     ·    –
+  ipapi.is      8 Low risk      ●      ·    ·   ·    –     ·    –   0 Low risk      ·      ·    ·   ·    –     ·    –
+  ipdata        62 High risk    ●      ●    –   ·    ·     ●    –
+  IPGeolocation Temporarily unavailable
+  Abstract API  Medium          ●      ·    ·   ·    ·     –    –
+  Ipregistry    Error
+  Proxycheck    0 Low risk      –      ·    ·   –    –     –    –
+  AbuseIPDB     0 Low risk      –      –    –   –    –     ·    –
+  ● Detected   · Not detected   – Not provided
+
+5. AI and streaming
+        ChatGPT     Claude      Gemini      Grok        Netflix     Disney+
+  IPv4   Unlocked    Unlocked    Unlocked    Unlocked    Unlocked    Unlocked
+         CA          CA          CA          CA          CA          CA
+  IPv6   Unlocked    Unlocked    Unlocked    Unlocked    Unlocked    Unlocked
+         CA          CA          CA          CA          CA          CA
+
+        Prime       HBO         Paramount+  TikTok      Reddit
+  IPv4   Unlocked    Unlocked    Unlocked    Unlocked    Unlocked
+         CA          CA          CA          CA          CA
+  IPv6   Unlocked    Unlocked    Unlocked    Unlocked    Unlocked
+         CA          CA          CA          CA          CA
+
+6. Outbound port 25
+  IPv4   Open     Gmail   Outlook   Yahoo   Apple   QQ   Mail.ru   AOL   GMX   Mail.com   163   Sohu   Sina
+  IPv6   Open     Gmail   Outlook   Yahoo   Apple   QQ   Mail.ru   AOL   GMX   Mail.com   163   Sohu   Sina
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  About the CLI  https://iplense.cc/en/cli
+
+[exit 0]

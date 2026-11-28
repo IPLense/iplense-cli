@@ -1,0 +1,49 @@
+ IPLense CLI IP check   bash <(curl -sL https://iplense.cc/cli)
+ IPv6 2001:db8:4860:*:*:*:*:*                                                               1.4.0   2026-10-05 01:00 UTC
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Report link    https://iplense.cc/r/AAAAAAAAAAAAAAAAAAAAAA.svg (30 days)
+
+1. IP score     IPv6
+  IPLense Score 91 A+  ━━━━━━━━━━━━━━━━━━┃━
+  IP Purity     4      ┃━━━━━━━━━━━━━━━━━━━  Very low risk
+
+2. Basics       IPv6
+  ASN name       ISP   ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZ中文日本한국中文日本한국中文日本한국
+  Operator       ISP   中文日本한국中文日本한국中文日本한국中文日本한국中文日本한국中文日本한국中文日本한국中文日本한국
+                       中文日本한국中文日本한국中文日本한국中文日本
+  IP Property    Native   Residential
+  AS number     AS64501
+  ASN traffic   Human 82% ━━━━━━━━━━━━━┃━━ Bots 18%
+  Registered in DE  RIPE NCC
+  Used in       München, Bavaria, Germany
+
+3. IP types by source
+                IPv6
+  Source        Location                Usage    Company
+  IPLocate      München, DE              ISP       ISP
+  ipapi.is      Nürnberg, DE             ISP       ISP
+  IPinfo        München, DE              ISP        –
+
+4. IP risk by source
+                IPv6
+  Source        Risk value   Hosting Proxy VPN Tor Relay Abuse Bot
+  IPLocate      0 Low risk      ·      ·    ·   ·    –     ·    –
+  ipapi.is      0 Low risk      ·      ·    ·   ·    –     ·    –
+  ● Detected   · Not detected   – Not provided
+
+5. AI and streaming
+        ChatGPT     Claude      Gemini      Grok        Netflix     Disney+
+  IPv6   Unlocked    Unlocked    Unlocked    Unlocked    Unlocked    Unlocked
+         CA          CA          CA          CA          CA          CA
+
+        Prime       HBO         Paramount+  TikTok      Reddit
+  IPv6   Unlocked    Unlocked    Unlocked    Unlocked    Unlocked
+         CA          CA          CA          CA          CA
+
+6. Outbound port 25
+  IPv6   Open     Gmail   Outlook   Yahoo   Apple   QQ   Mail.ru   AOL   GMX   Mail.com   163   Sohu   Sina
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  About the CLI  https://iplense.cc/en/cli
+
+[exit 0]
